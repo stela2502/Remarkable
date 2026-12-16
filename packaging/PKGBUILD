@@ -1,0 +1,10 @@
+pkgname=remarkable
+pkgver=${REMARKABLE_VERSION:-1.95}
+pkgrel=1
+pkgdesc='Markdown editor with live preview'
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'python-beautifulsoup4' 'python-markdown' 'python-lxml' 'python-setuptools' 'gtk3' 'gtksourceview4' 'webkit2gtk-4.1' 'gtkspell3')
+package() {
+    bash "$REMARKABLE_SOURCE/scripts/stage-linux.sh" "$pkgdir"
+}
