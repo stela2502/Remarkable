@@ -59,7 +59,7 @@ jobs:
           if command -v dnf; then
             dnf install -y xorg-x11-server-Xvfb xauth dist/noarch/*.rpm
           else
-            zypper --non-interactive install xorg-x11-server-Xvfb xauth dist/noarch/*.rpm
+            zypper --non-interactive install --allow-unsigned-rpm xorg-x11-server-Xvfb xauth dist/noarch/*.rpm
           fi
           xvfb-run -a remarkable --help
       - uses: actions/upload-artifact@v4
