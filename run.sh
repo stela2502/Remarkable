@@ -1,3 +1,5 @@
 #!/bin/bash
-foldername=`dirname $(readlink -f $0)`
-PYTHONPATH=$foldername/remarkable:$foldername/remarkable_lib exec $foldername/bin/remarkable "$@"
+set -e
+foldername=$(dirname "$(readlink -f "$0")")
+export PYTHONPATH="$foldername:$foldername/remarkable:$foldername/remarkable_lib${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 "$foldername/bin/remarkable" "$@"

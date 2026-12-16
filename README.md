@@ -27,7 +27,17 @@ Check out the [homepage](https://remarkableapp.github.io/linux.html) for more de
 
 ### Dependencies
 
-**!!!TODO!!!**
+On modern Ubuntu/Debian, install the runtime dependencies:
+
+```sh
+sudo apt install python3-gi python3-bs4 python3-markdown python3-lxml \
+    gir1.2-gtk-3.0 gir1.2-gtksource-4 gir1.2-webkit2-4.1
+./run.sh
+```
+
+Spell checking (`python3-gtkspellcheck`) and PDF export (`wkhtmltopdf`)
+are optional. Without wkhtmltopdf, export HTML and print to PDF in a browser.
+
 
 ### Keyboard Shortcuts
 
@@ -63,3 +73,13 @@ Check out the [homepage](https://remarkableapp.github.io/linux.html) for more de
 |Undo|Ctrl+Z|
 |Zoom In|Ctrl+Plus|
 |Zoom Out|Ctrl+Minus|
+
+## Debian packages
+
+GitHub Actions builds an architecture-independent Debian package on pushes and
+pull requests. Download the package from the workflow artifacts, or from Releases
+for tagged versions. Install with `sudo apt install ./remarkable_VERSION_all.deb`.
+
+To build locally on Debian or Ubuntu, run `scripts/build-deb.sh`.
+The package is written to `dist/`. To publish a release, push a version tag
+such as `v1.95+modern1` to your fork (enable GitHub Actions first).

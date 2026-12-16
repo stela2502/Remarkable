@@ -23,7 +23,7 @@
 
 import gi
 gi.require_version('Gtk', '3.0')
-gi.require_version('GtkSource', '3.0')
+gi.require_version('GtkSource', '4')
 gi.require_version('WebKit2', '4.1')
 
 from bs4 import BeautifulSoup
@@ -32,7 +32,7 @@ from locale import gettext as _
 from urllib.request import urlopen
 import markdown
 import os
-import pdfkit
+import shutil
 import re, subprocess, datetime, os, webbrowser, _thread, sys, locale
 import tempfile
 import traceback
@@ -541,7 +541,7 @@ class RemarkableWindow(Window):
         text = self.text_buffer.get_text(start, end, False)
         text = self.text_buffer.get_text(self.text_buffer.get_start_iter(), self.text_buffer.get_end_iter(), False)
         try:
-            html_middle = markdown.markdown(text, self.default_extensions)
+            html_middle = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
                 html_middle = markdown.markdown(text, extensions =self.safe_extensions)
@@ -557,7 +557,7 @@ class RemarkableWindow(Window):
         text = self.text_buffer.get_text(start, end, False)
         text = self.text_buffer.get_text(self.text_buffer.get_start_iter(), self.text_buffer.get_end_iter(), False)
         try:
-            html_middle = markdown.markdown(text, self.default_extensions)
+            html_middle = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
                 html_middle = markdown.markdown(text, extensions =self.safe_extensions)
@@ -601,10 +601,10 @@ class RemarkableWindow(Window):
         dirname = os.path.dirname(self.name)
         text = re.sub(r'(\!\[.*?\]\()([^/][^:]*?\))', lambda m, dirname=dirname: m.group(1) + os.path.join(dirname, m.group(2)), text)
         try:
-            html_middle = markdown.markdown(text, self.default_extensions)
+            html_middle = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
-                html_middle = markdown.markdown(text, self.safe_extensions)
+                html_middle = markdown.markdown(text, extensions=self.safe_extensions)
             except:
                 html_middle = markdown.markdown(text)
         html = self.default_html_start + html_middle + self.default_html_end
@@ -616,16 +616,27 @@ class RemarkableWindow(Window):
         text = self.text_buffer.get_text(start, end, False)
         text = self.text_buffer.get_text(self.text_buffer.get_start_iter(), self.text_buffer.get_end_iter(), False)
         try:
-            html_middle = markdown.markdown(text, self.default_extensions)
+            html_middle = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
-                html_middle = markdown.markdown(text, self.safe_extensions)
+                html_middle = markdown.markdown(text, extensions=self.safe_extensions)
             except:
                 html_middle = markdown.markdown(text)
         html = html_middle
         self.save_pdf(html)
         
     def save_pdf(self, html):
+        if shutil.which("wkhtmltopdf") is None:
+            dialog = Gtk.MessageDialog(self, 0, Gtk.MessageType.INFO,
+                    Gtk.ButtonsType.OK, "PDF export is unavailable")
+            dialog.format_secondary_text(
+                    "Install wkhtmltopdf to enable PDF export, or export HTML "
+                    "and print it to PDF from your browser.")
+            dialog.run()
+            dialog.destroy()
+            self.window.set_sensitive(True)
+            return
+        import pdfkit
         chooser = Gtk.FileChooserDialog("Export PDF", None, Gtk.FileChooserAction.SAVE,
                                         (Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
                                          Gtk.STOCK_OK, Gtk.ResponseType.OK))
@@ -841,7 +852,7 @@ class RemarkableWindow(Window):
     def on_menuitem_copy_all_activate(self, widget):
         text = self.text_buffer.get_text(self.text_buffer.get_start_iter(), self.text_buffer.get_end_iter(), False)
         try:
-            text = markdown.markdown(text, self.default_extensions)
+            text = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
                 html_middle = markdown.markdown(text, extensions = self.safe_extensions)
@@ -855,7 +866,7 @@ class RemarkableWindow(Window):
             start, end = self.text_buffer.get_selection_bounds()
             text = self.text_buffer.get_text(start, end, True)
             try:
-                text = markdown.markdown(text, self.default_extensions)
+                text = markdown.markdown(text, extensions=self.default_extensions)
             except:
                 try:
                     html_middle = markdown.markdown(text, extensions =self.safe_extensions)
@@ -1009,7 +1020,7 @@ class RemarkableWindow(Window):
         dirname = os.path.dirname(self.name)
         text = re.sub(r'(\!\[.*?\]\()([^/][^:]*?\))', lambda m, dirname=dirname: m.group(1) + os.path.join(dirname, m.group(2)), text)
         try:
-            html_middle = markdown.markdown(text, self.default_extensions)
+            html_middle = markdown.markdown(text, extensions=self.default_extensions)
         except:
             try:
                 html_middle = markdown.markdown(text, extensions =self.safe_extensions)
